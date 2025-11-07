@@ -1,0 +1,31 @@
+services:
+  api:
+    build: .
+    container_name: azbuildings-api
+    env_file: .env
+    depends_on:
+      - db
+    ports:
+      - "3001:3001"
+    command: sh -c "npx prisma migrate deploy && node dist/server.js"
+
+  db:
+    image: postgres:17.5-bookworm
+    container_name: azbuildings-db
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_DB: azbuildings
+    ports:
+      - "5434:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      retries: 5
+      start_period: 10s
+      timeout: 5s
+
+volumes:
+  pgdata: {}

@@ -1,0 +1,78 @@
+// Prisma schema for AZBuildingsApi
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  password     String
+  name         String
+  lastName     String
+  roleId       String
+  role         Role         @relation(fields: [roleId], references: [id])
+  refreshTokens RefreshToken[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  @@index([roleId])
+}
+
+model Role {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  users     User[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Material {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  type        String
+  description String?
+  quantity    Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  locations   MaterialLocation[]
+}
+
+model Location {
+  id         String      @id @default(cuid())
+  name       String      @unique
+  address    String?
+  materials  MaterialLocation[]
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+}
+
+model MaterialLocation {
+  materialId String
+  locationId String
+  quantity   Int       @default(0)
+  material   Material  @relation(fields: [materialId], references: [id])
+  location   Location  @relation(fields: [locationId], references: [id])
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  @@id([materialId, locationId])
+  @@index([locationId])
+  @@index([materialId])
+}
+
+model RefreshToken {
+  id         String   @id @default(cuid())
+  token      String   @unique
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime @default(now())
+  replacedBy String?
+  @@index([userId])
+  @@index([token])
+}
